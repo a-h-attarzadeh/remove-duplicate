@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      args:
+        NODE_IMAGE: node:20-alpine
+        PYTHON_IMAGE: python:3.11-slim
+        NPM_REGISTRY: https://repo.hmirror.ir/npm/
+        APT_MIRROR: repo.hmirror.ir
+        PIP_INDEX_URL: https://repo.hmirror.ir/python/simple/
+    container_name: duplicate-photos-app
+    ports:
+      # Map host port 3000 to the container's Nginx port 8080
+      - "${FRONTEND_PORT:-3000}:8080"
+    volumes:
+      # Bind mount the host's directory structure so we can scan and trash photos
+      - "${HOST_SCAN_DIR:-/Users}:${HOST_SCAN_DIR:-/Users}"
+    environment:
+      - HOST_SCAN_DIR=${HOST_SCAN_DIR:-/Users}
+    restart: unless-stopped
